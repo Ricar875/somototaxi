@@ -1,0 +1,9 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Só Moto Táxi</title><link rel="stylesheet" href="style.css"></head><body><div id="hd"></div><main><div id="bx"></div><div id="ft"></div></main><script src="core.js"></script><script>
+var $=A.$,esc=A.esc,R=A.R,id=A.Q('id'),r=A.Q('r');A.top(4);if(r=='c')A.ls('cmid',null);
+function nt(n){A.up(id,{nota:n}).then(function(){$('st').innerHTML='<p class="mu">Obrigado pela avaliação! 🧡</p>'})}
+A.get(id).then(function(c){if(!c){$('bx').innerHTML='<div class="cd">Corrida não encontrada.</div>';return}
+var h='<div class="big">✅</div><h2 class="ctr">Corrida finalizada!</h2><p class="mu ctr">'+esc(c.orig)+' → '+esc(c.dest)+'</p><div class="q"><div><b>'+(c.valor?R(c.valor):'a combinar')+'</b>valor</div><div><b>'+(c.km||0).toFixed(1)+' km</b>distância</div><div><b>'+esc(c.pgto||'-')+'</b>pagamento</div></div>';
+if(r=='c'){h+='<div class="cd ctr"><b>Como foi a corrida com '+esc(c.moto)+'?</b><div id="st">'+(c.nota?'<p class="mu">Sua nota: '+c.nota+'⭐</p>':'<div class="row">'+[1,2,3,4,5].map(function(n){return'<button class="bt g" onclick="nt('+n+')">'+n+'⭐</button>'}).join('')+'</div>')+'</div></div><a class="bt" href="cliente.html">🏍️ Nova corrida</a><a class="bt g" href="index.html">Início</a>';$('bx').innerHTML=h}
+else A.ld().then(function(D){var hj=new Date().toDateString(),F=(Array.isArray(D)?D:[]).filter(function(x){return x.moto==c.moto&&x.status=='finalizada'&&new Date(x.criado).toDateString()==hj});
+h+='<div class="q"><div><b>'+F.length+'</b>corridas hoje</div><div><b>'+R(F.reduce(function(s,x){return s+(+x.valor||0)},0))+'</b>ganhos hoje</div></div><a class="bt" href="motorista.html">Voltar às chamadas</a>';$('bx').innerHTML=h})})
+</script></body></html>
