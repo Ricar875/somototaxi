@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Só Moto Táxi</title><link rel="stylesheet" href="style.css"></head><body><div id="hd"></div><main>
+<div id="lg" class="cd"><h2>Entrar como motorista</h2><p class="mu">Escolha seu nome para receber as chamadas.</p><select id="mn"></select><input id="mf" type="tel" placeholder="Seu WhatsApp com DDD"><p id="er" class="mu"></p><button class="bt" onclick="ent()">Entrar</button></div>
+<div id="hm" style="display:none"><div id="kp"></div><div id="ls"></div><p class="ctr"><a href="#" onclick="sair();return false" class="mu">Sair (trocar de motorista)</a></p></div>
+<div id="ft"></div></main><script src="core.js"></script><script>
+var $=A.$,ls=A.ls,esc=A.esc,R=A.R,DN=ls('dn')||'',DP=ls('dp')||'',ON=ls('on')!='0',seen={},first=1;
+A.top(0);$('mf').value=DP;$('mn').innerHTML=CFG.DRV.map(function(n){return'<option'+(n==DN?' selected':'')+'>'+esc(n)+'</option>'}).join('');
+function ent(){DN=$('mn').value;DP=$('mf').value.trim();if(!DP){$('er').textContent='Informe seu WhatsApp';return}ls('dn',DN);ls('dp',DP);tk()}
+function sair(){ls('dn',null);DN='';tk()}
+function onl(){ON=!ON;ls('on',ON?'1':'0');tk()}
+function go(id){A.acc(id,DN,DP).then(function(ok){if(ok)location.href='buscar.html?id='+id;else{$('er').textContent='Outra moto pegou essa corrida.';tk()}})}
+function tk(){if(!DN){$('lg').style.display='block';$('hm').style.display='none';return}
+$('lg').style.display='none';$('hm').style.display='block';
+A.ld().then(function(D){if(!Array.isArray(D))return;
+var m=D.filter(function(c){return c.moto==DN&&(c.status=='aceita'||c.status=='andamento')})[0];
+if(m){location.href=(m.status=='aceita'?'buscar':'corrida')+'.html?id='+m.id;return}
+var hj=new Date().toDateString(),F=D.filter(function(c){return c.moto==DN&&c.status=='finalizada'&&new Date(c.criado).toDateString()==hj}),nw=D.filter(function(c){return c.status=='novo'});
+if(!first&&ON)nw.forEach(function(c){if(!seen[c.id])A.snd()});nw.forEach(function(c){seen[c.id]=1});first=0;
+$('kp').innerHTML='<div class="q"><div><b>'+F.length+'</b>corridas hoje</div><div><b>'+R(F.reduce(function(s,c){return s+(+c.valor||0)},0))+'</b>ganhos hoje</div></div><button class="bt '+(ON?'w':'g')+'" onclick="onl()">'+(ON?'🟢 Online: recebendo chamadas':'⚪ Offline: toque para ficar online')+'</button>';
+$('ls').innerHTML=!ON?'':nw.length?nw.map(function(c){return'<div class="cd"><span class="tg">NOVA CHAMADA</span><h3>'+esc(c.nome)+'</h3><p>'+esc(c.orig)+' → '+esc(c.dest)+'</p>'+(c.valor?'<p><b>'+R(c.valor)+'</b> · '+(c.km||0).toFixed(1)+' km · '+esc(c.pgto||'')+'</p>':'')+'<button class="bt" onclick="go('+c.id+')">Aceitar corrida</button></div>'}).join(''):'<div class="cd ctr mu">Aguardando chamadas…</div>'})}
+A.poll(tk,3000);
+</script></body></html>
