@@ -1,0 +1,8 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Só Moto Táxi</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css"></head><body><div id="hd"></div><main><div id="mp" class="map"></div><div id="cc" class="cd"></div><div id="ft"></div></main><script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script><script src="core.js"></script><script>
+var $=A.$,esc=A.esc,R=A.R,id=A.Q('id'),rd=0;A.top(3);A.gps(id);A.mapa('mp',[]);
+function fim(){A.up(id,{status:'finalizada'}).then(function(){location.href='fim.html?id='+id+'&r=m'})}
+A.poll(function(){A.get(id).then(function(c){if(!c||c.status=='cancelada')return location.href='motorista.html';
+if(c.status=='finalizada'){location.href='fim.html?id='+id+'&r=m';return}if(c.status=='aceita'){location.href='buscar.html?id='+id;return}
+var n=A.nav(c);A.mapa('mp',[c]);if(!rd&&c.olat&&c.dlat){rd=1;A.rota([c.olat,c.olng],[c.dlat,c.dlng]).then(function(t){if(t)A.setLine('mp',t.g)})}
+$('cc').innerHTML='<span class="tg">🛣️ Em corrida</span><h3>Destino: '+esc(c.dest)+'</h3><p>Passageiro: <b>'+esc(c.nome)+'</b>'+(c.valor?'<br><b>'+R(c.valor)+'</b> · '+esc(c.pgto||'')+' · '+(c.km||0).toFixed(1)+' km':'')+'</p><div class="row"><a class="bt" target="_blank" href="'+n[0]+'">Waze</a><a class="bt" target="_blank" href="'+n[1]+'">Google Maps</a></div><a class="bt g" target="_blank" href="'+A.wa(CFG.CENTRAL,'Central, estou em corrida com '+c.nome+'.')+'">💬 Central</a><button class="bt w" onclick="fim()">✅ Chegamos: finalizar corrida</button>'})},3000);
+</script></body></html>
