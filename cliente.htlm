@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Só Moto Táxi</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css"></head><body><div id="hd"></div><main>
+<div id="mp" class="map"></div>
+<div id="fm"><h2>Para onde vamos?</h2><p class="mu">Veja o preço e o trajeto antes de chamar.</p>
+<div class="cd"><div class="rt"><div class="pt"><i class="a"></i><input id="co" placeholder="Onde você está"></div><div class="pt"><i class="b"></i><input id="cd" placeholder="Para onde vai"></div></div>
+<button class="bt g" onclick="gps()">📍 Usar minha localização</button><p id="og" class="mu"></p><div id="qt"></div>
+<input id="cn" placeholder="Seu nome"><input id="cf" type="tel" placeholder="Seu WhatsApp com DDD">
+<div class="chips" id="pg"><button class="ch on" data-p="Pix">💠 Pix</button><button class="ch" data-p="Dinheiro">💵 Dinheiro</button><button class="ch" data-p="Cartão">💳 Cartão</button></div>
+<button class="bt g" onclick="cotar()">Ver preço e trajeto</button><button class="bt" onclick="chamar()">🏍️ Chamar moto-táxi</button></div></div>
+<div id="tr" class="cd" style="display:none"></div><div id="ft"></div></main><script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script><script src="core.js"></script><script>
+var $=A.$,ls=A.ls,esc=A.esc,R=A.R,me=ls('cmid'),G=null,COT=null,PG='Pix',last=null,rd=0;
+A.top(1);A.mapa('mp',[]);$('cn').value=ls('cmn')||'';$('cf').value=ls('cmf')||'';
+function gps(){navigator.geolocation.getCurrentPosition(function(p){G=[p.coords.latitude,p.coords.longitude];$('og').textContent='✅ Localização capturada'},function(){$('og').textContent='GPS indisponível: escreva o endereço'},{enableHighAccuracy:true})}
+function cotar(){var o=$('co').value.trim(),d=$('cd').value.trim();if(!d||(!o&&!G)){$('og').textContent='Informe onde está e para onde vai';return Promise.resolve(null)}
+$('og').textContent='Calculando trajeto…';
+return(o?A.geo(o):Promise.resolve(null)).then(function(a){a=a||G;return A.geo(d).then(function(b){return[a,b]})}).then(function(r){var a=r[0],b=r[1];$('og').textContent='';
+if(!a||!b){COT={o:a,d:b,km:0,min:0,valor:0};$('qt').innerHTML='<div class="q">Não localizei no mapa. O valor será combinado com o motorista.</div>';return COT}
+return A.rota(a,b).then(function(t){var T=CFG.TAR,km=t?t.km:A.hv(a,b),mn=t?t.min:Math.round(km*3),v=Math.max(T.min,T.base+km*T.km);COT={o:a,d:b,km:km,min:mn,valor:v};
+$('qt').innerHTML='<div class="q"><div><b>'+R(v)+'</b>moto-táxi</div><div><b>'+km.toFixed(1)+' km</b>distância</div><div><b>'+mn+' min</b>duração</div></div>';
+A.setLine('mp',t&&t.g);A.mapa('mp',[{olat:a[0],olng:a[1],dlat:b[0],dlng:b[1]}]);return COT})})}
+function chamar(){var n=$('cn').value.trim(),f=$('cf').value.trim(),o=$('co').value.trim(),d=$('cd').value.trim();if(!n||!f||!d||(!o&&!G)){$('og').textContent='Preencha nome, WhatsApp, origem e destino';return}ls('cmn',n);ls('cmf',f);
+(COT?Promise.resolve(COT):cotar()).then(function(q){q=q||{};A.ins({nome:n,fone:f,orig:o||'Localização GPS',olat:q.o?q.o[0]:(G?G[0]:null),olng:q.o?q.o[1]:(G?G[1]:null),dest:d,dlat:q.d?q.d[0]:null,dlng:q.d?q.d[1]:null,km:q.km||null,mins:q.min||null,valor:q.valor?+q.valor.toFixed(2):null,pgto:PG,status:'novo',criado:new Date().toISOString()}).then(function(c){me=c.id;ls('cmid',me);rd=0;last=null;tk()})})}
+function can(){A.up(me,{status:'cancelada'}).then(tk)}
+function form(m){$('fm').style.display='block';$('tr').style.display='none';if(m)$('og').textContent=m}
+function tk(){if(!me)return form();A.get(me).then(function(c){if(!c){ls('cmid',null);me=null;return form()}
+if(c.status=='finalizada'){location.href='fim.html?id='+c.id+'&r=c';return}
+if(c.status=='cancelada'){ls('cmid',null);me=null;return form('Corrida cancelada.')}
+$('fm').style.display='none';$('tr').style.display='block';A.top(c.status=='novo'?1:c.status=='aceita'?2:3);
+if(last&&last!=c.status)A.snd();last=c.status;A.mapa('mp',[c]);
+if(!rd&&c.olat&&c.dlat){rd=1;A.rota([c.olat,c.olng],[c.dlat,c.dlng]).then(function(t){if(t)A.setLine('mp',t.g)})}
+var h='';
+if(c.status=='novo')h='<span class="tg">🔎 Procurando motorista</span><h3>Sua chamada foi enviada</h3><p class="mu">Assim que um motorista aceitar, você é avisado aqui com som.</p>';
+else if(c.status=='aceita'){var e=(c.mlat&&c.olat)?Math.max(1,Math.round(A.hv([c.mlat,c.mlng],[c.olat,c.olng])/.45)):0;h='<span class="tg">🏍️ Moto a caminho</span><h3>'+esc(c.moto)+'</h3><p class="mu">'+(e?'Chega em cerca de '+e+' min · ':'')+'Fique no ponto de saída: '+esc(c.orig)+'</p>'+(c.mfone?'<a class="bt w" target="_blank" href="'+A.wa(c.mfone,'Olá '+c.moto+', sou '+c.nome+', estou te esperando.')+'">💬 Falar com o motorista</a>':'')}
+else h='<span class="tg">🛣️ Em corrida</span><h3>Destino: '+esc(c.dest)+'</h3><p class="mu">'+(c.valor?R(c.valor)+' · ':'')+esc(c.pgto||'')+' · Motorista: '+esc(c.moto)+'</p>';
+h+='<a class="bt g" target="_blank" href="'+A.wa(CFG.CENTRAL,'Olá, preciso de ajuda com a corrida de '+c.nome+'.')+'">💬 Central</a>'+(c.status!='andamento'?'<button class="bt x" onclick="can()">Cancelar corrida</button>':'');$('tr').innerHTML=h})}
+['co','cd'].forEach(function(i){$(i).addEventListener('input',function(){COT=null})});
+document.querySelectorAll('#pg .ch').forEach(function(b){b.onclick=function(){PG=b.getAttribute('data-p');document.querySelectorAll('#pg .ch').forEach(function(x){x.className='ch'+(x==b?' on':'')})}});
+A.poll(tk,3000);
+</script></body></html>
